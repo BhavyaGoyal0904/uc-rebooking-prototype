@@ -194,7 +194,7 @@ TITLES = {"choose": ("Your booking, your choice", "Home services that ask you fi
           "cancelled": ("Cancelled", "Full refund · no fee"), "happy": ("Happy Check", "Step 4 of 5 · After the job"),
           "plan": ("My Home", "Step 5 of 5 · Your care plan"), "help": ("Something not right?", "Help after a service")}
 t, s = TITLES.get(S.step, TITLES["choose"])
-st.markdown(f"<div class='hero'><div class='tag'>CONCEPT PROTOTYPE</div><div class='t'>{t}</div>"
+st.markdown(f"<div class='hero'><div class='t'>{t}</div>"
             f"<div class='s'>{s}</div></div>", unsafe_allow_html=True)
 if S.step != "choose":
     STEPS = ["slot", "backup", "day", "decision", "happy", "plan"]
