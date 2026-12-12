@@ -128,6 +128,36 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
 .promo {min-height:78px !important;}
 /* let the phone frame grow with its content so the page always scrolls to the end */
 .block-container {height:auto !important; flex:0 0 auto !important; overflow:clip !important;}
+/* ---- live ETA card ---- */
+.eta-card {background:#fff; border:1px solid #e6e1f5; border-radius:18px; padding:.8rem; margin:.5rem 0;
+  box-shadow:0 4px 14px rgba(76,29,149,.08);}
+.eta-top {display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.6rem;}
+.eta-min {font-size:1.6rem; font-weight:800; line-height:1; color:#1b1b1f !important;}
+.eta-sub {font-size:.78rem; color:#7a7a82 !important;}
+.eta-pill {color:#fff !important; font-size:.72rem; font-weight:700; padding:.3rem .55rem; border-radius:999px; text-align:right;}
+.map {position:relative; border-radius:14px; overflow:hidden; height:150px;}
+.map svg {width:100%; height:150px; display:block;}
+.map-tag {position:absolute; left:8px; bottom:8px; background:rgba(255,255,255,.92); font-size:.68rem; font-weight:700;
+  padding:.15rem .45rem; border-radius:8px; color:#4c1d95 !important;}
+.rider {animation:ride 9s ease-in-out infinite;}
+@keyframes ride {0% {transform:translate(30px,125px);} 17% {transform:translate(30px,60px);}
+  50% {transform:translate(150px,60px);} 58% {transform:translate(150px,30px);} 88%,100% {transform:translate(278px,30px);}}
+.map .done {stroke-dasharray:400; stroke-dashoffset:400; animation:trail 9s ease-in-out infinite;}
+@keyframes trail {0% {stroke-dashoffset:400;} 88%,100% {stroke-dashoffset:52;}}
+.pulse {animation:pulse 1.6s ease-out infinite; transform-origin:300px 30px;}
+@keyframes pulse {0% {transform:scale(.6); opacity:.35;} 100% {transform:scale(1.6); opacity:0;}}
+.callbtn {width:40px; height:40px; border-radius:50%; background:#ede7fb; display:flex; align-items:center;
+  justify-content:center; font-size:1.1rem; flex:none;}
+.steps {display:flex; align-items:center; margin-top:.8rem;}
+.steps .st {display:flex; flex-direction:column; align-items:center; width:58px; flex:none;}
+.steps .st i {font-style:normal; width:26px; height:26px; border-radius:50%; background:#ececf0; display:flex;
+  align-items:center; justify-content:center; font-size:.8rem; color:#8a8a8a !important;}
+.steps .st span {font-size:.64rem; margin-top:.25rem; text-align:center; color:#8a8a8a !important; line-height:1.15;}
+.steps .st.done i {background:#6d28d9; color:#fff !important; font-weight:800;}
+.steps .st.done span, .steps .st.now span {color:#1b1b1f !important; font-weight:700;}
+.steps .st.now i {background:#ede7fb; box-shadow:0 0 0 3px #c4b5fd;}
+.steps .bar {flex:1; height:3px; background:#e4e4ea; margin-bottom:1.1rem;}
+.steps .bar.done {background:#6d28d9;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -266,6 +296,45 @@ def ics(events: list[tuple[dt.date, str, str]]) -> str:
     return "\r\n".join(out) + "\r\n"
 
 
+
+def live_eta_html(pro, eta, mins_away, delay=0):
+    """The live-tracking card: status line, animated map, professional, step tracker. All simulated."""
+    late = delay > 0
+    colour = "#b45309" if late else "#0f7a4f"
+    status = (f"Running {delay} min late · now arriving {eta.strftime('%-I:%M %p')}" if late
+              else f"On time · arriving {eta.strftime('%-I:%M %p')}")
+    streets = "".join(f"<line x1='0' y1='{y}' x2='340' y2='{y}' />" for y in (30, 60, 95, 125)) + \
+              "".join(f"<line x1='{x}' y1='0' x2='{x}' y2='150' />" for x in (30, 90, 150, 220, 300))
+    return f"""
+<div class='eta-card'>
+  <div class='eta-top'><div><div class='eta-min'>{mins_away} min</div><div class='eta-sub'>away · 2.4 km</div></div>
+    <div class='eta-pill' style='background:{colour}'>{status}</div></div>
+  <div class='map'>
+    <svg viewBox='0 0 340 150' preserveAspectRatio='xMidYMid slice'>
+      <rect width='340' height='150' fill='#eef0ea'/>
+      <rect x='160' y='70' width='50' height='45' rx='6' fill='#d9ecd2'/><rect x='40' y='5' width='40' height='45' rx='6' fill='#d9ecd2'/>
+      <g stroke='#ffffff' stroke-width='9' stroke-linecap='round'>{streets}</g>
+      <path d='M30 125 V60 H150 V30 H300' fill='none' stroke='#c4b5fd' stroke-width='5' stroke-dasharray='2 8' stroke-linecap='round'/>
+      <path class='done' d='M30 125 V60 H150 V30 H300' fill='none' stroke='#6d28d9' stroke-width='5' stroke-linecap='round'/>
+      <circle cx='300' cy='30' r='16' fill='#6d28d9' opacity='.18' class='pulse'/>
+      <text x='300' y='37' font-size='20' text-anchor='middle'>🏠</text>
+      <g class='rider'><circle r='13' fill='#fff' stroke='#6d28d9' stroke-width='2'/>
+        <text y='6' font-size='15' text-anchor='middle'>🛵</text></g>
+    </svg>
+    <div class='map-tag'>📍 Live location (simulated)</div>
+  </div>
+  <div class='pro' style='margin-top:.7rem'><div class='avatar'>🧑‍🔧</div>
+    <div style='flex:1'><b>{pro}</b> · ★ 4.8 <span class='muted'>(simulated)</span>
+      <div class='muted'>Verified professional · 5 yrs experience</div></div>
+    <div class='callbtn'>📞</div></div>
+  <div class='steps'>
+    <div class='st done'><i>✓</i><span>Assigned</span></div><div class='bar done'></div>
+    <div class='st done'><i>✓</i><span>Left last job</span></div><div class='bar done'></div>
+    <div class='st now'><i>🛵</i><span>On the way</span></div><div class='bar'></div>
+    <div class='st'><i>🏠</i><span>Arrived</span></div>
+  </div>
+</div>"""
+
 # ------------------------------------------------------------------ header
 TITLES = {"choose": ("Your booking, your choice", "Home services that ask you first"),
           "slot": ("Pick a time", "Step 1 of 5 · Book"), "backup": ("Backup slot", "Step 2 of 5 · Just in case"),
@@ -373,15 +442,7 @@ elif S.step == "day":
     card(f"<div class='big'>{sv['icon']} {S.service} · {fmt(S.slot)}</div>"
          f"<div class='muted'>Backup plan: {backup_txt}</div>")
     eta = S.slot + dt.timedelta(minutes=S.delay)
-    card(f"<div class='pro'><div class='avatar'>🧑‍🔧</div><div><b>{sv['pro']}</b> · ★ 4.8 <span class='muted'>"
-         f"(simulated)</span><div class='muted'>Verified professional · 5 yrs experience</div></div></div>"
-         f"<div style='margin-top:.5rem'><b>On the way</b>, arriving ~{eta.strftime('%-I:%M %p')}"
-         + (f" <b>({S.delay} min late)</b>" if S.delay else "") + "</div>"
-         "<div style='height:110px;border-radius:12px;margin:.5rem 0;background:repeating-linear-gradient(45deg,#ece6fb,"
-         "#ece6fb 10px,#f5f1fd 10px,#f5f1fd 20px);display:flex;align-items:center;justify-content:center;"
-         "font-size:.8rem;color:#6d28d9'>📍 Live map (simulated)</div>"
-         "<div class='tl'>Assigned</div><div class='tl'>Finishing previous job</div>"
-         f"<div class='tl'>On the way</div><div class='tl dim'>Arrived</div>", "soft")
+    st.markdown(live_eta_html(sv["pro"], eta, 25, S.delay), unsafe_allow_html=True)
     st.markdown("<div class='muted'>Simulate what happens on the day:</div>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     if c1.button("✅ On time"):
@@ -402,6 +463,7 @@ elif S.step == "decision":
         new = S.slot + dt.timedelta(minutes=S.delay)
         card(f"<div class='big'>⏰ {sv['pro']} is now arriving at {new.strftime('%-I:%M %p')}, {S.delay} min late."
              "</div><div class='muted'>You're being asked as soon as we know, not at the last minute.</div>", "warn")
+        st.markdown(live_eta_html(sv["pro"], new, 25 + S.delay, S.delay), unsafe_allow_html=True)
     else:
         card(f"<div class='big'>Your {S.slot.strftime('%-I:%M %p')} slot isn't possible today.</div>"
              "<div class='muted'>Sorry about this. You choose what happens next.</div>", "warn")
