@@ -158,6 +158,19 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
 .steps .st.now i {background:#ede7fb; box-shadow:0 0 0 3px #c4b5fd;}
 .steps .bar {flex:1; height:3px; background:#e4e4ea; margin-bottom:1.1rem;}
 .steps .bar.done {background:#6d28d9;}
+/* ---- simulated chat ---- */
+.chat-h {font-weight:800; font-size:.98rem; margin:.4rem 0 .3rem;}
+.chat {background:#f6f4fb; border-radius:16px; padding:.6rem; display:flex; flex-direction:column; gap:.35rem;
+  max-height:230px; overflow-y:auto;}
+.bub {max-width:78%; padding:.4rem .65rem; border-radius:14px; font-size:.84rem; line-height:1.3;}
+.bub .tm {display:block; font-size:.6rem; opacity:.7; margin-top:.15rem; text-align:right;}
+.bub.me {align-self:flex-end; background:#6d28d9; border-bottom-right-radius:4px;}
+.bub.me, .bub.me * {color:#fff !important;}
+.bub.pro {align-self:flex-start; background:#fff; border:1px solid #e6e1f5; border-bottom-left-radius:4px;}
+[class*="st-key-chip_"] button {border-radius:999px !important; background:#fff !important; border:1.5px solid #d8ccf6 !important;
+  min-height:0 !important; padding:.25rem .5rem !important;}
+[class*="st-key-chip_"] button p {font-size:.78rem !important; color:#4c1d95 !important;}
+.pro .callbtn + .callbtn {margin-left:.35rem;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -230,7 +243,7 @@ MAX_AI_CALLS = 12
 S = st.session_state
 DEFAULTS = dict(step="choose", service=None, slot=None, backup=None, backup_kind=None, log=[], delay=0,
                 outcome=None, happy=None, saved_pro=False, need_days=None, issue_open=False, ai_calls=0,
-                plan=None, plan_note=None, triage=None)
+                plan=None, plan_note=None, triage=None, chat=[])
 for k, v in DEFAULTS.items():
     S.setdefault(k, v)
 
@@ -324,9 +337,9 @@ def live_eta_html(pro, eta, mins_away, delay=0):
     <div class='map-tag'>📍 Live location (simulated)</div>
   </div>
   <div class='pro' style='margin-top:.7rem'><div class='avatar'>🧑‍🔧</div>
-    <div style='flex:1'><b>{pro}</b> · ★ 4.8 <span class='muted'>(simulated)</span>
-      <div class='muted'>Verified professional · 5 yrs experience</div></div>
-    <div class='callbtn'>📞</div></div>
+    <div style='flex:1;min-width:0'><b>{pro}</b> · ★ 4.8
+      <div class='muted'>Verified · 5 yrs exp · simulated</div></div>
+    <div class='callbtn'>💬</div><div class='callbtn'>📞</div></div>
   <div class='steps'>
     <div class='st done'><i>✓</i><span>Assigned</span></div><div class='bar done'></div>
     <div class='st done'><i>✓</i><span>Left last job</span></div><div class='bar done'></div>
@@ -334,6 +347,33 @@ def live_eta_html(pro, eta, mins_away, delay=0):
     <div class='st'><i>🏠</i><span>Arrived</span></div>
   </div>
 </div>"""
+
+
+CHAT_CHIPS = [  # (customer's tap, simulated reply); {m} = minutes away
+    ("⏰ How far are you?", "About {m} min away. Coming soon! 🛵"),
+    ("📍 Gate 2, 3rd floor", "Okay, noted 👍 I'll come to Gate 2."),
+    ("🅿️ Park in the basement", "Sure, thanks for telling me."),
+    ("🐕 Pet at home", "No problem, thanks for letting me know 🙂"),
+    ("🔔 Call me at the gate", "Sure, I'll call when I reach the gate."),
+    ("🧴 Bring all supplies?", "Yes, I'm bringing everything needed."),
+]
+
+
+def chat_with_pro(pro, mins_away):
+    """Simulated chat: one-tap messages and automatic replies. Nothing is sent to anyone."""
+    st.markdown(f"<div class='chat-h'>💬 Chat with {pro} <span class='muted'>(simulated)</span></div>",
+                unsafe_allow_html=True)
+    now = dt.datetime.now()
+    bubbles = "".join(
+        f"<div class='bub {who}'>{txt}<span class='tm'>{tm}</span></div>" for who, txt, tm in S.chat
+    ) or f"<div class='muted' style='text-align:center'>Tap a message below. {pro} usually replies in a minute.</div>"
+    st.markdown(f"<div class='chat'>{bubbles}</div>", unsafe_allow_html=True)
+    cols = st.columns(2)
+    for i, (msg, reply) in enumerate(CHAT_CHIPS):
+        if cols[i % 2].button(msg, key=f"chip_{i}"):
+            tm = now.strftime("%-I:%M %p")
+            S.chat = S.chat + [("me", msg, tm), ("pro", f"{reply.format(m=mins_away)}", tm)]
+            st.rerun()
 
 # ------------------------------------------------------------------ header
 TITLES = {"choose": ("Your booking, your choice", "Home services that ask you first"),
@@ -443,6 +483,7 @@ elif S.step == "day":
          f"<div class='muted'>Backup plan: {backup_txt}</div>")
     eta = S.slot + dt.timedelta(minutes=S.delay)
     st.markdown(live_eta_html(sv["pro"], eta, 25, S.delay), unsafe_allow_html=True)
+    chat_with_pro(sv["pro"], 25)
     st.markdown("<div class='muted'>Simulate what happens on the day:</div>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     if c1.button("✅ On time"):
@@ -464,6 +505,7 @@ elif S.step == "decision":
         card(f"<div class='big'>⏰ {sv['pro']} is now arriving at {new.strftime('%-I:%M %p')}, {S.delay} min late."
              "</div><div class='muted'>You're being asked as soon as we know, not at the last minute.</div>", "warn")
         st.markdown(live_eta_html(sv["pro"], new, 25 + S.delay, S.delay), unsafe_allow_html=True)
+        chat_with_pro(sv["pro"], 25 + S.delay)
     else:
         card(f"<div class='big'>Your {S.slot.strftime('%-I:%M %p')} slot isn't possible today.</div>"
              "<div class='muted'>Sorry about this. You choose what happens next.</div>", "warn")
