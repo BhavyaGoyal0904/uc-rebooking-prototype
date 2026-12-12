@@ -13,4 +13,4 @@ A clickable prototype of a feature for a home-services app (such as Urban Compan
 
 **Run locally:** `pip install -r requirements.txt && streamlit run app.py`
 
-**AI (optional):** add `GROQ_API_KEY` (free at console.groq.com) in Streamlit Secrets. Without it, the app uses standard text.
+**AI (optional):** add `MISTRAL_API_KEY` (free Experiment plan at console.mistral.ai) or `GROQ_API_KEY` (free at console.groq.com) in Streamlit Secrets. Mistral is used first if both are set. Without a key, the app uses standard text.

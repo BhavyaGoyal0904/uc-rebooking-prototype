@@ -11,7 +11,7 @@ Safety rules (from the brief): this prototype never books a service, never messa
 never touches anyone's account, and never scrapes Urban Company. Bookings, professionals and delays are SIMULATED.
 The care plan and the "something's not right" helper work only from what the user types here.
 
-AI: optional. Put a free GROQ_API_KEY in Streamlit Secrets / environment. Without it, rule-based text is used.
+AI: optional. Put a free MISTRAL_API_KEY (or GROQ_API_KEY) in Streamlit Secrets / environment. Without it, rule-based text is used.
 Run locally:  streamlit run app.py
 """
 
@@ -305,21 +305,35 @@ def _secret(name: str) -> str | None:
     return os.environ.get(name)
 
 
+# AI providers, tried in order: the first one with a key set is used. Keys live in Streamlit Secrets / env only.
+PROVIDERS = [
+    ("MISTRAL_API_KEY", "https://api.mistral.ai/v1/chat/completions", "mistral-small-latest"),
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+]
+
+
+def ai_available() -> bool:
+    return any(_secret(k) for k, _, _ in PROVIDERS)
+
+
 def ai(system: str, user: str, max_tokens: int = 600) -> str | None:
-    key = _secret("GROQ_API_KEY")
-    if not key or S.ai_calls >= MAX_AI_CALLS:
+    if S.ai_calls >= MAX_AI_CALLS:
         return None
-    try:
-        r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=40,
-                          headers={"Authorization": f"Bearer {key}"},
-                          json={"model": "llama-3.3-70b-versatile", "temperature": 0.3, "max_tokens": max_tokens,
-                                "messages": [{"role": "system", "content": system},
-                                             {"role": "user", "content": user}]})
-        r.raise_for_status()
-        S.ai_calls += 1
-        return r.json()["choices"][0]["message"]["content"].strip()
-    except Exception:
-        return None
+    for key_name, url, model in PROVIDERS:
+        key = _secret(key_name)
+        if not key:
+            continue
+        try:
+            r = requests.post(url, timeout=40, headers={"Authorization": f"Bearer {key}"},
+                              json={"model": model, "temperature": 0.3, "max_tokens": max_tokens,
+                                    "messages": [{"role": "system", "content": system},
+                                                 {"role": "user", "content": user}]})
+            r.raise_for_status()
+            S.ai_calls += 1
+            return r.json()["choices"][0]["message"]["content"].strip()
+        except Exception:
+            continue  # try the next provider, then fall back to the standard text
+    return None
 
 
 # ------------------------------------------------------------------ calendar file (.ics) — saved by the user
@@ -717,7 +731,7 @@ if S.step in ("happy", "plan", "cancelled", "help"):
                 "⚠️ If you smell gas or burning, or see sparks, switch off and get help immediately.")
         if S.triage:
             st.markdown(S.triage)
-            if not _secret("GROQ_API_KEY"):
+            if not ai_available():
                 st.caption("AI is off (no key set), so this is the standard checklist.")
 
 st.markdown("<div class='muted' style='margin-top:1.5rem'>Prototype for a discovery project on first-time customers "
