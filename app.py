@@ -184,6 +184,20 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
 .spot .sem {font-size:2.6rem;}
 .st-key-hcta button {background:#6e42e5 !important; height:46px;}
 .st-key-hcta button p {color:#fff !important;}
+/* auto-rotating banner under the search box */
+.hb {position:relative; border-radius:16px; overflow:hidden; margin:.15rem 0 .2rem;}
+.hb-track {display:flex; width:300%; animation:hbslide 12s infinite;}
+.hb-slide {width:33.3333%; display:flex; align-items:center; justify-content:space-between; padding:1rem 1rem 1.4rem; min-height:118px;}
+.hb-k {font-size:.62rem; font-weight:800; letter-spacing:.12em;}
+.hb-t {font-size:1.12rem; font-weight:800; line-height:1.2; margin:.25rem 0; color:#0f0f0f !important;}
+.hb-s {font-size:.8rem; color:#4a4a52 !important;}
+.hb-e {font-size:3rem; filter:drop-shadow(0 4px 8px rgba(0,0,0,.15));}
+.hb-dots {position:absolute; bottom:.5rem; left:0; right:0; display:flex; justify-content:center; gap:.3rem;}
+.hb-dots i {width:6px; height:6px; border-radius:3px; background:rgba(0,0,0,.2); animation:hbdot 12s infinite;}
+.hb-dots i:nth-child(2) {animation-delay:-8s;} .hb-dots i:nth-child(3) {animation-delay:-4s;}
+@keyframes hbslide {0%,28% {transform:translateX(0);} 33%,61% {transform:translateX(-33.3333%);}
+  66%,94% {transform:translateX(-66.6667%);} 100% {transform:translateX(0);}}
+@keyframes hbdot {0%,30% {width:16px; background:#0f0f0f;} 33%,100% {width:6px; background:rgba(0,0,0,.2);}}
 </style>
 
 """, unsafe_allow_html=True)
@@ -412,6 +426,7 @@ if S.step == "choose":
                     "<div class='ha'>Set your location</div></div>", unsafe_allow_html=True)
         q = st.text_input("Search", placeholder="🔍  Search for ‘Facial’",
                           label_visibility="collapsed").strip().lower()
+        st.markdown("<div class='hb'><div class='hb-track'><div class='hb-slide' style='background:linear-gradient(120deg,#ede7fe,#d9ccfb)'><div class='hb-txt'><div class='hb-k' style='color:#4c1d95 !important'>NEW · BACKUP SLOT</div><div class='hb-t'>Never lose your Saturday</div><div class='hb-s'>If plans change, we ask you first</div></div><div class='hb-e'>🗓️</div></div><div class='hb-slide' style='background:linear-gradient(120deg,#fff1e0,#ffd9b0)'><div class='hb-txt'><div class='hb-k' style='color:#9a3412 !important'>NEW · LIVE ETA</div><div class='hb-t'>Know exactly when they'll arrive</div><div class='hb-s'>Live map, chat and updates</div></div><div class='hb-e'>🛵</div></div><div class='hb-slide' style='background:linear-gradient(120deg,#e2f6ec,#bfead3)'><div class='hb-txt'><div class='hb-k' style='color:#065f46 !important'>NEW · HAPPY CHECK</div><div class='hb-t'>Not happy? We fix it first</div><div class='hb-s'>A quick check after every job</div></div><div class='hb-e'>😊</div></div></div><div class='hb-dots'><i></i><i></i><i></i></div></div>", unsafe_allow_html=True)
 
     st.markdown("<div class='promos'>"
                 "<div class='promo' style='background:linear-gradient(135deg,#4c1d95,#7c3aed)'><div class='top'><span class='b'>New</span><span class='e'>🔁</span></div>"
