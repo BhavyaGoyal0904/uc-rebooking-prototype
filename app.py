@@ -84,12 +84,10 @@ div.stButton > button[kind="primary"], div.stDownloadButton > button[kind="prima
 div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="primary"] p {color:#fff !important;}
 [data-testid="stProgress"] > div > div > div > div {background:#6d28d9;}
 /* ---- home screen (styled after a common home-services app layout) ---- */
-.st-key-hhero {background:linear-gradient(170deg,#2e1065 0%,#4c1d95 45%,#6d28d9 100%);
+.st-key-hhero {background:radial-gradient(120% 60% at 50% 62%,rgba(244,114,182,.35),transparent 70%),linear-gradient(170deg,#3b0a3f 0%,#6b1458 45%,#9d1d6b 100%);
   margin:-1.2rem -1.05rem .7rem !important; width:calc(100% + 2.1rem) !important; min-width:calc(100% + 2.1rem) !important; max-width:none !important; padding:.4rem 1.05rem 1rem;
   border-radius:0 0 28px 28px; gap:.55rem !important;}
 .hh * {color:#fff !important;}
-.lights {display:flex; justify-content:space-between; padding:.3rem .1rem .7rem;}
-.lights i {width:9px; height:9px; border-radius:50%; display:block;}
 .ht {font-size:1.45rem; font-weight:800; line-height:1.15;}
 .ha {font-size:.9rem; opacity:.88; margin-top:.15rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .st-key-hhero [data-testid="stTextInput"] div[data-baseweb="input"] {background:#fff !important; border:none !important;
@@ -99,9 +97,6 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
 .banner .bt {font-family:Georgia,'Times New Roman',serif; font-weight:700; letter-spacing:.13em; font-size:.95rem; white-space:nowrap;
   color:#fcd34d !important; text-shadow:0 0 10px rgba(252,211,77,.45);}
 .banner .bs {font-size:.86rem; opacity:.92; margin-top:.35rem;}
-.diyas {display:flex; justify-content:center; gap:1.3rem; align-items:flex-end; margin-top:.5rem;
-  filter:drop-shadow(0 0 8px rgba(255,170,60,.8));}
-.diyas span {font-size:1.5rem;} .diyas .mid {font-size:2rem;}
 .st-key-hcta button {background:#fff !important; border:none !important; border-radius:12px !important; height:50px;}
 .st-key-hcta button p {color:#1b1b1f !important; font-weight:800 !important; font-size:.95rem !important;}
 .promos {display:flex; gap:.55rem; overflow-x:auto; margin:.1rem -1.05rem .9rem 0; padding-right:1rem; scrollbar-width:none;}
@@ -171,7 +166,22 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
   min-height:0 !important; padding:.25rem .5rem !important;}
 [class*="st-key-chip_"] button p {font-size:.78rem !important; color:#4c1d95 !important;}
 .pro .callbtn + .callbtn {margin-left:.35rem;}
+/* wedding banner */
+.garland {display:flex; justify-content:space-between; padding:.25rem .1rem .6rem;}
+.garland i {font-style:normal; font-size:.7rem; color:#fcd34d !important; text-shadow:0 0 6px rgba(252,211,77,.8);
+  animation:twinkle 2.4s ease-in-out infinite;}
+.garland i.big {font-size:.95rem; animation-delay:1.2s;}
+@keyframes twinkle {0%,100% {opacity:.45;} 50% {opacity:1;}}
+.banner .kicker {font-size:.68rem; font-weight:800; letter-spacing:.22em; color:#fde68a !important; opacity:.95;}
+.banner .bt {font-family:'Great Vibes','Brush Script MT','Segoe Script',cursive !important; font-weight:400 !important;
+  font-size:2.5rem !important; letter-spacing:0 !important; line-height:1.1; margin-top:.1rem;
+  background:linear-gradient(90deg,#fcd34d,#fff3c4,#f59e0b); -webkit-background-clip:text; background-clip:text;
+  color:transparent !important; text-shadow:none !important; filter:drop-shadow(0 0 8px rgba(252,211,77,.35));}
+.glow {display:flex; justify-content:center; gap:1.2rem; align-items:flex-end; margin-top:.45rem;
+  filter:drop-shadow(0 0 10px rgba(253,224,171,.75));}
+.glow span {font-size:1.5rem;} .glow .mid {font-size:2rem;}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 """, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ data (typical gaps are assumptions, not UC data)
@@ -393,21 +403,20 @@ if S.step != "choose":
 
 # ================================================================== 0. home screen
 if S.step == "choose":
-    DOTS = ["#ff6b6b", "#5eead4", "#ffd166"]
     with st.container(key="hhero"):
-        st.markdown("<div class='hh'><div class='lights'>"
-                    + "".join(f"<i style='background:{DOTS[i % 3]};box-shadow:0 0 7px {DOTS[i % 3]}'></i>"
-                              for i in range(14))
+        st.markdown("<div class='hh'><div class='garland'>"
+                    + "".join(f"<i class='{'big' if i % 2 else ''}'>✦</i>" for i in range(13))
                     + "</div><div class='ht'>In 45 minutes</div><div class='ha'>Home · set your location</div></div>",
                     unsafe_allow_html=True)
-        q = st.text_input("Search", placeholder="🔍  Search for ‘Haircut’",
+        q = st.text_input("Search", placeholder="🔍  Search for ‘Facial’",
                           label_visibility="collapsed").strip().lower()
-        st.markdown("<div class='hh banner'><div class='bt'>YOUR BOOKING, YOUR CHOICE</div>"
-                    "<div class='bs'>Plans change. You decide what happens next.</div>"
-                    "<div class='diyas'><span>🪔</span><span class='mid'>🪔</span><span>🪔</span></div></div>",
+        st.markdown("<div class='hh banner'><div class='kicker'>✨ WEDDING SEASON ✨</div>"
+                    "<div class='bt'>Wedding Glow</div>"
+                    "<div class='bs'>Salon, spa and grooming at home for every function</div>"
+                    "<div class='glow'><span>💐</span><span class='mid'>💍</span><span>💄</span></div></div>",
                     unsafe_allow_html=True)
-        if st.button("Book with a backup slot · try it", key="hcta"):
-            S.service = "Bathroom cleaning"
+        if st.button("Get wedding-ready · with a backup slot", key="hcta"):
+            S.service = "Women's haircut & salon"
             go("slot")
 
     st.markdown("<div class='promos'>"
