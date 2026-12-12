@@ -196,11 +196,7 @@ TITLES = {"choose": ("Your booking, your choice", "Home services that ask you fi
 t, s = TITLES.get(S.step, TITLES["choose"])
 st.markdown(f"<div class='hero'><div class='tag'>CONCEPT PROTOTYPE</div><div class='t'>{t}</div>"
             f"<div class='s'>{s}</div></div>", unsafe_allow_html=True)
-if S.step == "choose":
-    st.markdown("<div class='muted'>A prototype of a feature for a home-services app such as Urban Company. "
-                "Not affiliated with Urban Company. <b>Nothing is really booked or sent</b>: bookings, professionals "
-                "and delays are simulated. My Home uses only what you type.</div>", unsafe_allow_html=True)
-else:
+if S.step != "choose":
     STEPS = ["slot", "backup", "day", "decision", "happy", "plan"]
     pos = STEPS.index(S.step) if S.step in STEPS else len(STEPS) - 1
     st.progress((pos + 1) / len(STEPS))
