@@ -123,6 +123,11 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
 .st-key-fab button p, .st-key-fab button [data-testid="stIconMaterial"] {color:#fff !important; font-size:1.7rem !important; line-height:1 !important;}
 .promo .top {display:flex; justify-content:space-between; align-items:flex-start;}
 .promo .e {font-size:1.9rem; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,.25));}
+/* feature cards: 2x2 grid, no sideways scrolling needed */
+.promos {display:grid !important; grid-template-columns:1fr 1fr; gap:.55rem; overflow:visible !important; margin:.1rem 0 .9rem !important; padding:0 !important;}
+.promo {min-height:78px !important;}
+/* let the phone frame grow with its content so the page always scrolls to the end */
+.block-container {height:auto !important; flex:0 0 auto !important; overflow:clip !important;}
 </style>
 """, unsafe_allow_html=True)
 
