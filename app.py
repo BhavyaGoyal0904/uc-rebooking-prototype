@@ -121,6 +121,8 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
   background:radial-gradient(circle at 30% 25%,#9a9a9a,#2a2a2e 55%,#000) !important;
   box-shadow:0 6px 18px rgba(0,0,0,.35);}
 .st-key-fab button p, .st-key-fab button [data-testid="stIconMaterial"] {color:#fff !important; font-size:1.7rem !important; line-height:1 !important;}
+.promo .top {display:flex; justify-content:space-between; align-items:flex-start;}
+.promo .e {font-size:1.9rem; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,.25));}
 </style>
 """, unsafe_allow_html=True)
 
@@ -273,13 +275,13 @@ if S.step == "choose":
             go("slot")
 
     st.markdown("<div class='promos'>"
-                "<div class='promo' style='background:linear-gradient(135deg,#4c1d95,#7c3aed)'><span class='b'>New</span>"
+                "<div class='promo' style='background:linear-gradient(135deg,#4c1d95,#7c3aed)'><div class='top'><span class='b'>New</span><span class='e'>🔁</span></div>"
                 "<span class='n'>Backup slot</span></div>"
-                "<div class='promo' style='background:linear-gradient(135deg,#b45309,#e08a2c)'><span class='b'>New</span>"
+                "<div class='promo' style='background:linear-gradient(135deg,#b45309,#e08a2c)'><div class='top'><span class='b'>New</span><span class='e'>🛵</span></div>"
                 "<span class='n'>Live ETA</span></div>"
-                "<div class='promo' style='background:linear-gradient(135deg,#0f6b4f,#1f9d6e)'><span class='b'>New</span>"
+                "<div class='promo' style='background:linear-gradient(135deg,#0f6b4f,#1f9d6e)'><div class='top'><span class='b'>New</span><span class='e'>😊</span></div>"
                 "<span class='n'>Happy Check</span></div>"
-                "<div class='promo' style='background:linear-gradient(135deg,#9d174d,#db2777)'><span class='b'>New</span>"
+                "<div class='promo' style='background:linear-gradient(135deg,#9d174d,#db2777)'><div class='top'><span class='b'>New</span><span class='e'>🏡</span></div>"
                 "<span class='n'>My Home</span></div>"
                 "</div>", unsafe_allow_html=True)
 
