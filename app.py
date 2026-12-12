@@ -171,6 +171,28 @@ HOME_ITEMS = {  # item: (typical gap in days, reminder text) — rough guides, l
 LAST_DONE = {"Less than 3 months ago": 45, "3–6 months ago": 135, "6–12 months ago": 270,
              "Over a year ago / never / not sure": 400}
 
+PROBLEMS = ["Stopped working", "Same problem came back", "Not cooling properly", "Leaking or dripping",
+            "Strange noise or smell", "Something got damaged", "Still not clean", "Skin irritation or redness",
+            "Not happy with the result", "Other"]
+CHECKS = {  # simple, safe checks only: nothing that involves opening electrical parts or gas
+    "Stopped working": ["Check the plug, switch and MCB/trip switch.", "Switch it off for 2 minutes, then on again."],
+    "Same problem came back": ["Note when it started and what you see, so you can describe it exactly.",
+                               "Take a photo or short video for yourself."],
+    "Not cooling properly": ["Check the remote is on *Cool* mode at 24°C, not *Fan* or *Dry*.",
+                             "Keep doors and windows closed for 15 minutes.", "Check the indoor filter isn't blocked."],
+    "Leaking or dripping": ["Close the nearest valve or switch the appliance off.",
+                            "Put a bucket or cloth under it and keep the area dry."],
+    "Strange noise or smell": ["Switch it off. If it smells of gas or burning, leave it off and get help now."],
+    "Something got damaged": ["Take clear photos of the damage for yourself before anything is moved."],
+    "Still not clean": ["Note which areas were missed, with a photo for yourself."],
+    "Skin irritation or redness": ["Rinse with cool water and avoid other products on that area.",
+                                   "If it's painful, swelling or spreading, see a doctor."],
+    "Not happy with the result": ["Note exactly what isn't as agreed, so the fix is clear."],
+}
+def checks_for(service, picked):
+    out = [c for p in picked for c in CHECKS.get(p, [])]
+    return list(dict.fromkeys(out))[:5] or ["Note when it started and take a photo for yourself."]
+
 TODAY = dt.date.today()
 MAX_AI_CALLS = 12
 
@@ -540,8 +562,13 @@ if S.step in ("happy", "plan", "cancelled", "help"):
                     "send yourself. Nothing is sent for you.</div>", unsafe_allow_html=True)
         what = st.selectbox("Service", list(SERVICES) + ["Plumbing", "Appliance repair", "Other"])
         days_ago = st.slider("Days since the service", 0, 30, 5)
-        problem = st.text_area("What's wrong?", placeholder="e.g. AC not cooling properly since yesterday")
-        if st.button("Help me") and problem.strip():
+        picked = st.pills("What's wrong? (tap all that apply)", PROBLEMS, selection_mode="multi", key="prob_pick")
+        extra = st.text_input("Anything else? (optional)", placeholder="e.g. started yesterday evening")
+        problem = "; ".join(picked or []) + (f". {extra.strip()}" if extra.strip() else "")
+        clicked = st.button("Help me", type="primary")
+        if clicked and not problem.strip():
+            st.warning("Tap at least one problem above first.")
+        if clicked and problem.strip():
             out = ai("You help a customer in India whose home service has a problem afterwards. Reply in short "
                      "markdown with three parts: **Quick safe checks** (max 4 bullets, nothing that involves opening "
                      "electrical parts or gas), **Is it likely covered?** (one or two sentences: many providers offer a "
@@ -551,12 +578,10 @@ if S.step in ("happy", "plan", "cancelled", "help"):
                      "get help immediately.",
                      f"Service: {what}. Days since service: {days_ago}. Problem: {problem.strip()}")
             S.triage = out or (
-                "**Quick safe checks**\n- Switch it off and on again, and check the plug and switch.\n"
-                "- For an AC: check the remote mode is *Cool* and the filter isn't blocked.\n"
-                "- For water problems: check the tap/valve that was worked on.\n- Note when it started and take a photo "
-                "for yourself.\n\n**Is it likely covered?** Many providers offer a service warranty for a few weeks "
+                "**Quick safe checks**\n" + "\n".join(f"- {c}" for c in checks_for(what, picked or [])) +
+                "\n\n**Is it likely covered?** Many providers offer a service warranty for a few weeks "
                 f"after the job. At {days_ago} days, it's worth asking the provider.\n\n**Message you can send**\n"
-                f"> Hi, I had a {what.lower()} service {days_ago} days ago. Since then: {problem.strip()} "
+                f"> Hi, my {what} booking was {days_ago} days ago. Since then: {problem.strip().lower()}. "
                 "Could you please arrange a check under the service warranty? Thanks.\n\n"
                 "⚠️ If you smell gas or burning, or see sparks, switch off and get help immediately.")
         if S.triage:
