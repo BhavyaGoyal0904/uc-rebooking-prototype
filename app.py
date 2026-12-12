@@ -58,11 +58,13 @@ header[data-testid="stHeader"] {background:transparent;}
 /* service tiles = buttons whose key starts with tile_ */
 [class*="st-key-tile_"] button {height:92px; background:#f3f3f6 !important; border:none !important; border-radius:16px;
   white-space:normal; line-height:1.25; font-size:.78rem; padding:.3rem;}
-[class*="st-key-tile_"] button p {font-size:.8rem !important;}
+[class*="st-key-tile_"] button p, [class*="st-key-smart_"] button p {font-size:1.8rem !important; line-height:1 !important;}
 [class*="st-key-tile_"] button:hover {background:#ece6fb !important;}
 [data-testid="stHorizontalBlock"] {flex-wrap:nowrap !important; gap:.5rem !important;}
 [data-testid="stColumn"] {min-width:0 !important; flex:1 1 0 !important; width:auto !important;}
-[class*="st-key-tile_"], [class*="st-key-tile_"] > div, [class*="st-key-tile_"] .stButton, [class*="st-key-tile_"] button {width:100% !important; max-width:100% !important;}
+[class*="st-key-tile_"], [class*="st-key-tile_"] > div, [class*="st-key-tile_"] .stButton, [class*="st-key-tile_"] button,
+[class*="st-key-smart_"], [class*="st-key-smart_"] > div, [class*="st-key-smart_"] .stButton, [class*="st-key-smart_"] button,
+.st-key-hcta, .st-key-hcta > div, .st-key-hcta .stButton, .st-key-hcta button {width:100% !important; max-width:100% !important;}
 .hero {margin-top:-1.2rem !important;}
 .sec {font-size:1.05rem; font-weight:800; margin:.9rem 0 .3rem;}
 .card {border:1px solid rgba(128,128,128,.25); border-radius:16px; padding:.8rem 1rem; margin:.5rem 0;}
@@ -81,6 +83,44 @@ div.stButton > button, div.stDownloadButton > button {width:100%; border-radius:
 div.stButton > button[kind="primary"], div.stDownloadButton > button[kind="primary"] {background:#5b21b6; border-color:#5b21b6;}
 div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="primary"] p {color:#fff !important;}
 [data-testid="stProgress"] > div > div > div > div {background:#6d28d9;}
+/* ---- home screen (styled after a common home-services app layout) ---- */
+.st-key-hhero {background:linear-gradient(170deg,#2e1065 0%,#4c1d95 45%,#6d28d9 100%);
+  margin:-1.2rem -1.05rem .7rem !important; width:calc(100% + 2.1rem) !important; min-width:calc(100% + 2.1rem) !important; max-width:none !important; padding:.4rem 1.05rem 1rem;
+  border-radius:0 0 28px 28px; gap:.55rem !important;}
+.hh * {color:#fff !important;}
+.lights {display:flex; justify-content:space-between; padding:.3rem .1rem .7rem;}
+.lights i {width:9px; height:9px; border-radius:50%; display:block;}
+.ht {font-size:1.45rem; font-weight:800; line-height:1.15;}
+.ha {font-size:.9rem; opacity:.88; margin-top:.15rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.st-key-hhero [data-testid="stTextInput"] div[data-baseweb="input"] {background:#fff !important; border:none !important;
+  border-radius:12px !important; height:48px;}
+.st-key-hhero [data-testid="stTextInput"] input {background:#fff !important; color:#1b1b1f !important; font-size:.95rem;}
+.banner {text-align:center; padding:.6rem 0 .1rem;}
+.banner .bt {font-family:Georgia,'Times New Roman',serif; font-weight:700; letter-spacing:.13em; font-size:.95rem; white-space:nowrap;
+  color:#fcd34d !important; text-shadow:0 0 10px rgba(252,211,77,.45);}
+.banner .bs {font-size:.86rem; opacity:.92; margin-top:.35rem;}
+.diyas {display:flex; justify-content:center; gap:1.3rem; align-items:flex-end; margin-top:.5rem;
+  filter:drop-shadow(0 0 8px rgba(255,170,60,.8));}
+.diyas span {font-size:1.5rem;} .diyas .mid {font-size:2rem;}
+.st-key-hcta button {background:#fff !important; border:none !important; border-radius:12px !important; height:50px;}
+.st-key-hcta button p {color:#1b1b1f !important; font-weight:800 !important; font-size:.95rem !important;}
+.promos {display:flex; gap:.55rem; overflow-x:auto; margin:.1rem -1.05rem .9rem 0; padding-right:1rem; scrollbar-width:none;}
+.promo {flex:0 0 31% !important; min-height:84px !important; border-radius:14px; padding:.55rem .6rem !important;}
+.promo .n {font-size:.86rem !important; font-weight:800 !important;}
+.eta {text-align:center; font-size:.72rem; font-weight:800; color:#0f7a4f !important; height:1.05rem; margin-bottom:-.35rem;}
+.cap {text-align:center; font-size:.74rem; line-height:1.25; color:#2a2a2e !important; margin-top:-.75rem;
+  min-height:2.6rem; word-break:break-word;}
+[class*="st-key-tile_"] button {height:70px !important; background:#f2f2f2 !important; border-radius:14px !important;}
+[class*="st-key-tile_"] button [data-testid="stIconMaterial"],
+[class*="st-key-smart_"] button [data-testid="stIconMaterial"] {font-size:1.7rem !important; color:#2a2a2e !important;}
+[class*="st-key-smart_"] button {height:70px; background:#fff !important; border:1.5px solid #e3e3e6 !important;
+  border-radius:14px !important;}
+.sec2 {font-size:1.2rem; font-weight:800; margin-top:.9rem;}
+.st-key-fab {margin-left:auto !important; width:60px !important;}
+.st-key-fab button {width:56px !important; height:56px; border-radius:50% !important; border:2px solid #fff !important;
+  background:radial-gradient(circle at 30% 25%,#9a9a9a,#2a2a2e 55%,#000) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);}
+.st-key-fab button p, .st-key-fab button [data-testid="stIconMaterial"] {color:#fff !important; font-size:1.7rem !important; line-height:1 !important;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -98,7 +138,17 @@ SERVICES = {
                              nudge="Kitchen due for a shine? {pro} is free Saturday."),
     "AC service": dict(icon="❄️", gap=180, pro="Imran", day7="Is your AC still cooling well?",
                        nudge="Summer's coming: get your AC ready before the rush?"),
+    "Full home cleaning": dict(icon="🏠", gap=90, pro="Ramesh", day7=None,
+                               nudge="Guests coming? Time for a full home clean. {pro} is free Saturday."),
+    "Electrician, plumber & carpenter": dict(icon="🔧", gap=365, pro="Suresh",
+                                             day7="Is everything still working after the repair?",
+                                             nudge="Anything else to fix at home? {pro} is free Saturday."),
 }
+# line icons for the home grid (Material Symbols, built into Streamlit) and a sample "next slot" tag
+TILE = {"Men's haircut": ("content_cut", "40 mins"), "Women's haircut & salon": ("auto_awesome", ""),
+        "Spa & massage": ("spa", "45 mins"), "Bathroom cleaning": ("shower", ""),
+        "Kitchen cleaning": ("kitchen", "45 mins"), "AC service": ("ac_unit", "60 mins"),
+        "Full home cleaning": ("cleaning_services", ""), "Electrician, plumber & carpenter": ("handyman", "30 mins")}
 NEED_AGAIN = {"In about 3 weeks": 21, "In about a month": 30, "In about 6 weeks": 42, "In about 3 months": 90,
               "Once a year or less": 365, "Not sure": None}
 
@@ -193,10 +243,10 @@ TITLES = {"choose": ("Your booking, your choice", "Home services that ask you fi
           "day": ("Booking day", "Step 3 of 5 · Live ETA"), "decision": ("What would you like?", "Step 3 of 5 · You decide"),
           "cancelled": ("Cancelled", "Full refund · no fee"), "happy": ("Happy Check", "Step 4 of 5 · After the job"),
           "plan": ("My Home", "Step 5 of 5 · Your care plan"), "help": ("Something not right?", "Help after a service")}
-t, s = TITLES.get(S.step, TITLES["choose"])
-st.markdown(f"<div class='hero'><div class='t'>{t}</div>"
-            f"<div class='s'>{s}</div></div>", unsafe_allow_html=True)
 if S.step != "choose":
+    t, s = TITLES.get(S.step, TITLES["choose"])
+    st.markdown(f"<div class='hero'><div class='t'>{t}</div>"
+                f"<div class='s'>{s}</div></div>", unsafe_allow_html=True)
     STEPS = ["slot", "backup", "day", "decision", "happy", "plan"]
     pos = STEPS.index(S.step) if S.step in STEPS else len(STEPS) - 1
     st.progress((pos + 1) / len(STEPS))
@@ -205,28 +255,58 @@ if S.step != "choose":
 
 # ================================================================== 0. home screen
 if S.step == "choose":
-    st.markdown("<div class='promos'>"
-                "<div class='promo' style='background:linear-gradient(135deg,#5b21b6,#7c3aed)'><span class='b'>New</span>"
-                "<span class='n'>Backup slot: you choose if plans change</span></div>"
-                "<div class='promo' style='background:linear-gradient(135deg,#b45309,#e08a2c)'><span class='b'>New</span>"
-                "<span class='n'>Live ETA + “What would you like?”</span></div>"
-                "<div class='promo' style='background:linear-gradient(135deg,#0f766e,#14a37f)'><span class='b'>New</span>"
-                "<span class='n'>Happy Check after every job</span></div>"
-                "</div>", unsafe_allow_html=True)
-    q = st.text_input("Search", placeholder="🔍  Search for ‘haircut’", label_visibility="collapsed").strip().lower()
-    shown = [n for n in SERVICES if q in n.lower()] or list(SERVICES)
-    st.markdown("<div class='sec'>Book a service</div>", unsafe_allow_html=True)
-    cols = st.columns(3)
-    for i, name in enumerate(shown):
-        if cols[i % 3].button(f"{SERVICES[name]['icon']}\n\n{name}", key=f"tile_{i}"):
-            S.service = name
+    DOTS = ["#ff6b6b", "#5eead4", "#ffd166"]
+    with st.container(key="hhero"):
+        st.markdown("<div class='hh'><div class='lights'>"
+                    + "".join(f"<i style='background:{DOTS[i % 3]};box-shadow:0 0 7px {DOTS[i % 3]}'></i>"
+                              for i in range(14))
+                    + "</div><div class='ht'>In 45 minutes</div><div class='ha'>Home · set your location</div></div>",
+                    unsafe_allow_html=True)
+        q = st.text_input("Search", placeholder="🔍  Search for ‘Haircut’",
+                          label_visibility="collapsed").strip().lower()
+        st.markdown("<div class='hh banner'><div class='bt'>YOUR BOOKING, YOUR CHOICE</div>"
+                    "<div class='bs'>Plans change. You decide what happens next.</div>"
+                    "<div class='diyas'><span>🪔</span><span class='mid'>🪔</span><span>🪔</span></div></div>",
+                    unsafe_allow_html=True)
+        if st.button("Book with a backup slot · try it", key="hcta"):
+            S.service = "Bathroom cleaning"
             go("slot")
-    st.markdown("<div class='sec'>✨ Smart tools</div>", unsafe_allow_html=True)
-    c1, c2 = st.columns(2)
-    if c1.button("🏡\n\nMy Home care plan", key="tile_plan"):
-        go("plan")
-    if c2.button("🛠️\n\nSomething not right?", key="tile_help"):
-        go("help")
+
+    st.markdown("<div class='promos'>"
+                "<div class='promo' style='background:linear-gradient(135deg,#4c1d95,#7c3aed)'><span class='b'>New</span>"
+                "<span class='n'>Backup slot</span></div>"
+                "<div class='promo' style='background:linear-gradient(135deg,#b45309,#e08a2c)'><span class='b'>New</span>"
+                "<span class='n'>Live ETA</span></div>"
+                "<div class='promo' style='background:linear-gradient(135deg,#0f6b4f,#1f9d6e)'><span class='b'>New</span>"
+                "<span class='n'>Happy Check</span></div>"
+                "<div class='promo' style='background:linear-gradient(135deg,#9d174d,#db2777)'><span class='b'>New</span>"
+                "<span class='n'>My Home</span></div>"
+                "</div>", unsafe_allow_html=True)
+
+    shown = [n for n in SERVICES if q in n.lower()] or list(SERVICES)
+    for r in range(0, len(shown), 4):
+        cols = st.columns(4)
+        for j, name in enumerate(shown[r:r + 4]):
+            icon, tag = TILE.get(name, ("home_repair_service", ""))
+            with cols[j]:
+                st.markdown(f"<div class='eta'>{tag or '&nbsp;'}</div>", unsafe_allow_html=True)
+                if st.button(f":material/{icon}:", key=f"tile_{r + j}", help=name):
+                    S.service = name
+                    go("slot")
+                st.markdown(f"<div class='cap'>{name}</div>", unsafe_allow_html=True)
+
+    h1, h2 = st.columns([3, 1])
+    h1.markdown("<div class='sec2'>Smart tools</div>", unsafe_allow_html=True)
+    with h2:
+        if st.button(":material/auto_awesome:", key="fab", help="Something not right after a service?"):
+            go("help")
+    cols = st.columns(4)
+    for j, (icon, name, step) in enumerate([("home", "My Home care plan", "plan"),
+                                            ("build", "Something not right?", "help")]):
+        with cols[j]:
+            if st.button(f":material/{icon}:", key=f"smart_{j}", help=name):
+                go(step)
+            st.markdown(f"<div class='cap'>{name}</div>", unsafe_allow_html=True)
 
 # ================================================================== 1. pick a slot
 elif S.step == "slot":
