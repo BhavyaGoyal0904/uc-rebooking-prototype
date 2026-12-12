@@ -166,26 +166,22 @@ div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="pri
   min-height:0 !important; padding:.25rem .5rem !important;}
 [class*="st-key-chip_"] button p {font-size:.78rem !important; color:#4c1d95 !important;}
 .pro .callbtn + .callbtn {margin-left:.35rem;}
-/* clean everyday header, like the current live homepage (no seasonal theme) */
-.st-key-hhero {background:#fff !important; border-radius:0 !important; padding:1.3rem 1.05rem .4rem !important;
-  border-bottom:1px solid #efeff2;}
-.hh * {color:#0f0f0f !important;}
-.ht {font-size:1.25rem !important; font-weight:800;}
-.ht .chev {font-size:1rem; position:relative; top:-3px;}
-.ha {color:#6b6b73 !important; font-size:.85rem !important; opacity:1 !important;}
-.st-key-hhero [data-testid="stTextInput"] div[data-baseweb="input"] {background:#fff !important;
-  border:1px solid #e1e1e6 !important; border-radius:10px !important;}
-.spot {display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin:.4rem 0 .5rem;
-  background:linear-gradient(135deg,#1f1147,#3b1f8f 60%,#6e42e5); border-radius:16px; padding:1rem;}
-.spot * {color:#fff !important;}
-.spot .sk {font-size:.62rem; font-weight:800; letter-spacing:.12em; opacity:.85;}
-.spot .stt {font-size:1.12rem; font-weight:800; line-height:1.25; margin:.3rem 0;}
-.spot .ssub {font-size:.8rem; opacity:.85;}
-.spot .sem {font-size:2.6rem;}
-.st-key-hcta button {background:#6e42e5 !important; height:46px;}
-.st-key-hcta button p {color:#fff !important;}
+/* wedding banner */
+.garland {display:flex; justify-content:space-between; padding:.25rem .1rem .6rem;}
+.garland i {font-style:normal; font-size:.7rem; color:#fcd34d !important; text-shadow:0 0 6px rgba(252,211,77,.8);
+  animation:twinkle 2.4s ease-in-out infinite;}
+.garland i.big {font-size:.95rem; animation-delay:1.2s;}
+@keyframes twinkle {0%,100% {opacity:.45;} 50% {opacity:1;}}
+.banner .kicker {font-size:.68rem; font-weight:800; letter-spacing:.22em; color:#fde68a !important; opacity:.95;}
+.banner .bt {font-family:'Great Vibes','Brush Script MT','Segoe Script',cursive !important; font-weight:400 !important;
+  font-size:2.5rem !important; letter-spacing:0 !important; line-height:1.1; margin-top:.1rem;
+  background:linear-gradient(90deg,#fcd34d,#fff3c4,#f59e0b); -webkit-background-clip:text; background-clip:text;
+  color:transparent !important; text-shadow:none !important; filter:drop-shadow(0 0 8px rgba(252,211,77,.35));}
+.glow {display:flex; justify-content:center; gap:1.2rem; align-items:flex-end; margin-top:.45rem;
+  filter:drop-shadow(0 0 10px rgba(253,224,171,.75));}
+.glow span {font-size:1.5rem;} .glow .mid {font-size:2rem;}
 </style>
-
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 """, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ data (typical gaps are assumptions, not UC data)
@@ -408,10 +404,20 @@ if S.step != "choose":
 # ================================================================== 0. home screen
 if S.step == "choose":
     with st.container(key="hhero"):
-        st.markdown("<div class='hh'><div class='ht'>Home <span class='chev'>⌄</span></div>"
-                    "<div class='ha'>Set your location</div></div>", unsafe_allow_html=True)
+        st.markdown("<div class='hh'><div class='garland'>"
+                    + "".join(f"<i class='{'big' if i % 2 else ''}'>✦</i>" for i in range(13))
+                    + "</div><div class='ht'>In 45 minutes</div><div class='ha'>Home · set your location</div></div>",
+                    unsafe_allow_html=True)
         q = st.text_input("Search", placeholder="🔍  Search for ‘Facial’",
                           label_visibility="collapsed").strip().lower()
+        st.markdown("<div class='hh banner'><div class='kicker'>✨ WEDDING SEASON ✨</div>"
+                    "<div class='bt'>Wedding Glow</div>"
+                    "<div class='bs'>Salon, spa and grooming at home for every function</div>"
+                    "<div class='glow'><span>💐</span><span class='mid'>💍</span><span>💄</span></div></div>",
+                    unsafe_allow_html=True)
+        if st.button("Get wedding-ready · with a backup slot", key="hcta"):
+            S.service = "Women's haircut & salon"
+            go("slot")
 
     st.markdown("<div class='promos'>"
                 "<div class='promo' style='background:linear-gradient(135deg,#4c1d95,#7c3aed)'><div class='top'><span class='b'>New</span><span class='e'>🔁</span></div>"
@@ -435,15 +441,6 @@ if S.step == "choose":
                     S.service = name
                     go("slot")
                 st.markdown(f"<div class='cap'>{name}</div>", unsafe_allow_html=True)
-
-    st.markdown("<div class='sec2'>In the spotlight</div>"
-                "<div class='spot'><div><div class='sk'>NEW · YOUR BOOKING, YOUR CHOICE</div>"
-                "<div class='stt'>Plans change.<br>You decide what happens.</div>"
-                "<div class='ssub'>Pick a backup slot while booking</div></div><div class='sem'>🗓️</div></div>",
-                unsafe_allow_html=True)
-    if st.button("Try it: book with a backup slot", key="hcta", type="primary"):
-        S.service = "Women's haircut & salon"
-        go("slot")
 
     h1, h2 = st.columns([3, 1])
     h1.markdown("<div class='sec2'>Smart tools</div>", unsafe_allow_html=True)
