@@ -30,18 +30,57 @@ st.set_page_config(page_title="Your Booking, Your Choice", page_icon="🏠", lay
 # ------------------------------------------------------------------ look & feel
 st.markdown("""
 <style>
-.block-container {max-width: 460px; padding-top: 1.2rem;}
-.card {border:1px solid rgba(128,128,128,.3); border-radius:14px; padding:.8rem 1rem; margin:.5rem 0;}
-.soft {background: rgba(0,114,178,.07); border:none;}
-.warn {background: rgba(230,159,0,.12); border:none;}
-.ok {background: rgba(0,158,115,.10); border:none;}
-.muted {color:#8a8a8a; font-size:.82rem; line-height:1.4;}
-.big {font-size:1.15rem; font-weight:700; line-height:1.35;}
-.pill {display:inline-block; font-size:.72rem; font-weight:700; padding:.1rem .5rem; border-radius:10px;
-       background:rgba(0,114,178,.12); color:#0072B2; margin-bottom:.3rem;}
-.tl {border-left:3px solid #0072B2; padding:.1rem 0 .1rem .7rem; margin:.25rem 0; font-size:.92rem;}
-.tl.dim {border-color: rgba(128,128,128,.35); color:#8a8a8a;}
-div.stButton > button {width:100%; border-radius:10px;}
+/* phone frame */
+.stApp {background:#111;}
+header[data-testid="stHeader"] {background:transparent;}
+.block-container {max-width: 410px; background:#fff; color:#1b1b1f; border:11px solid #2a2a2e; border-radius:46px;
+  padding:0 1.05rem 1.6rem !important; margin:1.2rem auto 2rem; box-shadow:0 0 0 2px #555, 0 20px 60px rgba(0,0,0,.6);
+  overflow:hidden; min-height:820px;}
+.block-container p, .block-container label, .block-container span, .block-container div {color:#1b1b1f;}
+/* purple header */
+.hero {margin:0 -1.05rem .9rem; padding:1.4rem 1.2rem 1.1rem; border-radius:0 0 26px 26px;
+  background:linear-gradient(160deg,#3b1586 0%,#5b21b6 55%,#7c3aed 100%);}
+.hero * {color:#fff !important;}
+.hero .t {font-size:1.35rem; font-weight:800; line-height:1.2;}
+.hero .s {font-size:.86rem; opacity:.85; margin-top:.15rem;}
+.hero .tag {display:inline-block; font-size:.66rem; font-weight:800; letter-spacing:.08em; padding:.1rem .5rem;
+  border-radius:8px; background:rgba(255,255,255,.18); margin-bottom:.45rem;}
+.search {background:#fff; border-radius:12px; padding:.6rem .8rem; margin-top:.8rem; font-size:.9rem; color:#8a8a8a !important;}
+.search * {color:#8a8a8a !important;}
+/* promo cards */
+.promos {display:flex; gap:.5rem; overflow-x:auto; margin:.2rem 0 .8rem;}
+.promo {flex:0 0 46%; border-radius:14px; padding:.55rem .7rem; min-height:72px; display:flex; flex-direction:column;
+  justify-content:space-between;}
+.promo * {color:#fff !important;}
+.promo .b {display:inline-block; background:#fff; color:#1b1b1f !important; font-size:.66rem; font-weight:800;
+  padding:.05rem .4rem; border-radius:6px; width:max-content;}
+.promo .n {font-weight:750; font-size:.88rem; line-height:1.2;}
+/* service tiles = buttons whose key starts with tile_ */
+[class*="st-key-tile_"] button {height:92px; background:#f3f3f6 !important; border:none !important; border-radius:16px;
+  white-space:normal; line-height:1.25; font-size:.78rem; padding:.3rem;}
+[class*="st-key-tile_"] button p {font-size:.8rem !important;}
+[class*="st-key-tile_"] button:hover {background:#ece6fb !important;}
+[data-testid="stHorizontalBlock"] {flex-wrap:nowrap !important; gap:.5rem !important;}
+[data-testid="stColumn"] {min-width:0 !important; flex:1 1 0 !important; width:auto !important;}
+[class*="st-key-tile_"], [class*="st-key-tile_"] > div, [class*="st-key-tile_"] .stButton, [class*="st-key-tile_"] button {width:100% !important; max-width:100% !important;}
+.hero {margin-top:-1.2rem !important;}
+.sec {font-size:1.05rem; font-weight:800; margin:.9rem 0 .3rem;}
+.card {border:1px solid rgba(128,128,128,.25); border-radius:16px; padding:.8rem 1rem; margin:.5rem 0;}
+.soft {background:#f4effd; border:none;}
+.warn {background:#fff4e0; border:none;}
+.ok {background:#e6f6f0; border:none;}
+.muted {color:#7a7a82 !important; font-size:.8rem; line-height:1.4;}
+.muted * {color:#7a7a82 !important;}
+.big {font-size:1.08rem; font-weight:750; line-height:1.35;}
+.pro {display:flex; gap:.7rem; align-items:center;}
+.avatar {width:46px; height:46px; border-radius:50%; background:#ede7fb; display:flex; align-items:center;
+  justify-content:center; font-size:1.4rem; flex:none;}
+.tl {border-left:3px solid #6d28d9; padding:.1rem 0 .1rem .7rem; margin:.25rem 0; font-size:.9rem;}
+.tl.dim {border-color: rgba(128,128,128,.35); color:#8a8a8a !important;}
+div.stButton > button, div.stDownloadButton > button {width:100%; border-radius:12px;}
+div.stButton > button[kind="primary"], div.stDownloadButton > button[kind="primary"] {background:#5b21b6; border-color:#5b21b6;}
+div.stButton > button[kind="primary"] p, div.stDownloadButton > button[kind="primary"] p {color:#fff !important;}
+[data-testid="stProgress"] > div > div > div > div {background:#6d28d9;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -149,33 +188,64 @@ def ics(events: list[tuple[dt.date, str, str]]) -> str:
 
 
 # ------------------------------------------------------------------ header
-st.markdown("<div class='pill'>CONCEPT PROTOTYPE</div>", unsafe_allow_html=True)
-st.markdown("### 🏠 Your booking, your choice")
-st.markdown("<div class='muted'>A prototype of a feature for a home-services app such as Urban Company. "
-            "Not affiliated with Urban Company. <b>Nothing here is really booked or sent</b>: bookings, "
-            "professionals and delays are simulated. Your care plan uses only what you type.</div>",
-            unsafe_allow_html=True)
-STEPS = ["choose", "backup", "day", "decision", "happy", "plan"]
-labels = {"choose": "Book", "backup": "Backup", "day": "Booking day", "decision": "Booking day", "happy": "After the job",
-          "plan": "My Home plan"}
-pos = STEPS.index(S.step) if S.step in STEPS else len(STEPS) - 1
-st.progress((pos + 1) / len(STEPS), text=f"Step: {labels.get(S.step, 'Done')}")
-
-# ================================================================== 1. choose service & slot
+TITLES = {"choose": ("Your booking, your choice", "Home services that ask you first"),
+          "slot": ("Pick a time", "Step 1 of 5 · Book"), "backup": ("Backup slot", "Step 2 of 5 · Just in case"),
+          "day": ("Booking day", "Step 3 of 5 · Live ETA"), "decision": ("What would you like?", "Step 3 of 5 · You decide"),
+          "cancelled": ("Cancelled", "Full refund · no fee"), "happy": ("Happy Check", "Step 4 of 5 · After the job"),
+          "plan": ("My Home", "Step 5 of 5 · Your care plan"), "help": ("Something not right?", "Help after a service")}
+t, s = TITLES.get(S.step, TITLES["choose"])
+st.markdown(f"<div class='hero'><div class='tag'>CONCEPT PROTOTYPE</div><div class='t'>{t}</div>"
+            f"<div class='s'>{s}</div></div>", unsafe_allow_html=True)
 if S.step == "choose":
-    st.markdown("#### 1 · Book a service")
-    svc = st.radio("What do you need?", list(SERVICES), format_func=lambda s: f"{SERVICES[s]['icon']}  {s}")
+    st.markdown("<div class='muted'>A prototype of a feature for a home-services app such as Urban Company. "
+                "Not affiliated with Urban Company. <b>Nothing is really booked or sent</b>: bookings, professionals "
+                "and delays are simulated. My Home uses only what you type.</div>", unsafe_allow_html=True)
+else:
+    STEPS = ["slot", "backup", "day", "decision", "happy", "plan"]
+    pos = STEPS.index(S.step) if S.step in STEPS else len(STEPS) - 1
+    st.progress((pos + 1) / len(STEPS))
+    if st.button("← Home", key="home_btn"):
+        reset()
+
+# ================================================================== 0. home screen
+if S.step == "choose":
+    st.markdown("<div class='promos'>"
+                "<div class='promo' style='background:linear-gradient(135deg,#5b21b6,#7c3aed)'><span class='b'>New</span>"
+                "<span class='n'>Backup slot: you choose if plans change</span></div>"
+                "<div class='promo' style='background:linear-gradient(135deg,#b45309,#e08a2c)'><span class='b'>New</span>"
+                "<span class='n'>Live ETA + “What would you like?”</span></div>"
+                "<div class='promo' style='background:linear-gradient(135deg,#0f766e,#14a37f)'><span class='b'>New</span>"
+                "<span class='n'>Happy Check after every job</span></div>"
+                "</div>", unsafe_allow_html=True)
+    q = st.text_input("Search", placeholder="🔍  Search for ‘haircut’", label_visibility="collapsed").strip().lower()
+    shown = [n for n in SERVICES if q in n.lower()] or list(SERVICES)
+    st.markdown("<div class='sec'>Book a service</div>", unsafe_allow_html=True)
+    cols = st.columns(3)
+    for i, name in enumerate(shown):
+        if cols[i % 3].button(f"{SERVICES[name]['icon']}\n\n{name}", key=f"tile_{i}"):
+            S.service = name
+            go("slot")
+    st.markdown("<div class='sec'>✨ Smart tools</div>", unsafe_allow_html=True)
+    c1, c2 = st.columns(2)
+    if c1.button("🏡\n\nMy Home care plan", key="tile_plan"):
+        go("plan")
+    if c2.button("🛠️\n\nSomething not right?", key="tile_help"):
+        go("help")
+
+# ================================================================== 1. pick a slot
+elif S.step == "slot":
+    sv = SERVICES[S.service]
+    card(f"<div class='pro'><div class='avatar'>{sv['icon']}</div><div><div class='big'>{S.service}</div>"
+         f"<div class='muted'>Choose a day and time</div></div></div>", "soft")
     days = [TODAY + dt.timedelta(days=i) for i in range(1, 6)]
-    day = st.selectbox("Day", days, format_func=lambda d: d.strftime("%a %d %b"))
+    day = st.radio("Day", days, format_func=lambda d: d.strftime("%a %d"), horizontal=True)
     time = st.radio("Time", ["9:00 AM", "11:00 AM", "2:00 PM", "4:00 PM", "6:00 PM"], horizontal=True, index=1)
     if st.button("Continue", type="primary"):
-        S.service = svc
         S.slot = dt.datetime.combine(day, dt.datetime.strptime(time, "%I:%M %p").time())
         go("backup")
 
 # ================================================================== 2. backup slot pop-up
 elif S.step == "backup":
-    st.markdown("#### 2 · Pick a backup slot, just in case")
     card(f"<div class='muted'>Your slot</div><div class='big'>{SERVICES[S.service]['icon']} {S.service}<br>"
          f"{fmt(S.slot)}</div>", "soft")
     st.markdown("<div class='muted'>If anything changes on the day, we'll <b>ask you first</b> and suggest this "
@@ -193,14 +263,18 @@ elif S.step == "backup":
 # ================================================================== 3. booking day: live ETA + simulate events
 elif S.step == "day":
     sv = SERVICES[S.service]
-    st.markdown("#### 3 · Booking day")
     backup_txt = (fmt(S.backup) if S.backup_kind == "slot" else "Cancel & full refund" if S.backup_kind == "cancel"
                   else "None chosen")
     card(f"<div class='big'>{sv['icon']} {S.service} · {fmt(S.slot)}</div>"
          f"<div class='muted'>Backup plan: {backup_txt}</div>")
     eta = S.slot + dt.timedelta(minutes=S.delay)
-    card(f"🧑‍🔧 <b>{sv['pro']} is on the way</b>, arriving ~{eta.strftime('%-I:%M %p')}"
-         + (f" <b>({S.delay} min late)</b>" if S.delay else "") +
+    card(f"<div class='pro'><div class='avatar'>🧑‍🔧</div><div><b>{sv['pro']}</b> · ★ 4.8 <span class='muted'>"
+         f"(simulated)</span><div class='muted'>Verified professional · 5 yrs experience</div></div></div>"
+         f"<div style='margin-top:.5rem'><b>On the way</b>, arriving ~{eta.strftime('%-I:%M %p')}"
+         + (f" <b>({S.delay} min late)</b>" if S.delay else "") + "</div>"
+         "<div style='height:110px;border-radius:12px;margin:.5rem 0;background:repeating-linear-gradient(45deg,#ece6fb,"
+         "#ece6fb 10px,#f5f1fd 10px,#f5f1fd 20px);display:flex;align-items:center;justify-content:center;"
+         "font-size:.8rem;color:#6d28d9'>📍 Live map (simulated)</div>"
          "<div class='tl'>Assigned</div><div class='tl'>Finishing previous job</div>"
          f"<div class='tl'>On the way</div><div class='tl dim'>Arrived</div>", "soft")
     st.markdown("<div class='muted'>Simulate what happens on the day:</div>", unsafe_allow_html=True)
@@ -219,7 +293,6 @@ elif S.step == "day":
 # ================================================================== 4. "What would you like?"
 elif S.step == "decision":
     sv = SERVICES[S.service]
-    st.markdown("#### 3 · Something changed: what would you like?")
     if S.outcome == "late":
         new = S.slot + dt.timedelta(minutes=S.delay)
         card(f"<div class='big'>⏰ {sv['pro']} is now arriving at {new.strftime('%-I:%M %p')}, {S.delay} min late."
@@ -283,7 +356,6 @@ elif S.step == "cancelled":
 # ================================================================== 5. Happy Check
 elif S.step == "happy":
     sv = SERVICES[S.service]
-    st.markdown("#### 4 · Happy Check")
     for line in S.log:
         st.markdown(f"<div class='tl'>{line}</div>", unsafe_allow_html=True)
     mood = st.radio("How happy are you with today's service?", ["😞", "😐", "😊", "🤩"], horizontal=True, index=None)
@@ -314,7 +386,6 @@ elif S.step == "happy":
 # ================================================================== 6. My Home plan (the real task)
 elif S.step == "plan":
     sv = SERVICES.get(S.service or "", None)
-    st.markdown("#### 5 · My Home: your care plan")
     st.markdown("<div class='muted'>This part is real: tell it about <b>your</b> home and get reminders you can "
                 "save to your own calendar. Nothing is sent anywhere.</div>", unsafe_allow_html=True)
     items = st.multiselect("What do you have at home?", list(HOME_ITEMS),
@@ -379,9 +450,9 @@ elif S.step == "plan":
         reset()
 
 # ================================================================== always available: post-service helper
-if S.step in ("happy", "plan", "cancelled"):
+if S.step in ("happy", "plan", "cancelled", "help"):
     st.divider()
-    with st.expander("🛠️ Something not right after a service?"):
+    with st.expander("🛠️ Something not right after a service?", expanded=S.step == "help"):
         st.markdown("<div class='muted'>Describe the problem. You'll get simple safe checks and a message you can "
                     "send yourself. Nothing is sent for you.</div>", unsafe_allow_html=True)
         what = st.selectbox("Service", list(SERVICES) + ["Plumbing", "Appliance repair", "Other"])
