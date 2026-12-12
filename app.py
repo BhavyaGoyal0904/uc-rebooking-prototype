@@ -271,7 +271,7 @@ MAX_AI_CALLS = 12
 S = st.session_state
 DEFAULTS = dict(step="choose", service=None, slot=None, backup=None, backup_kind=None, log=[], delay=0,
                 outcome=None, happy=None, saved_pro=False, need_days=None, issue_open=False, ai_calls=0,
-                plan=None, plan_note=None, triage=None, chat=[])
+                plan=None, plan_note=None, triage=None, chat=[], ai_status=None)
 for k, v in DEFAULTS.items():
     S.setdefault(k, v)
 
@@ -328,10 +328,16 @@ def ai(system: str, user: str, max_tokens: int = 600) -> str | None:
                               json={"model": model, "temperature": 0.3, "max_tokens": max_tokens,
                                     "messages": [{"role": "system", "content": system},
                                                  {"role": "user", "content": user}]})
-            r.raise_for_status()
+            if r.status_code != 200:
+                S.ai_status = f"{key_name.split('_')[0].title()} returned error {r.status_code}" + (
+                    " (the key looks wrong or inactive)" if r.status_code in (401, 403) else
+                    " (rate limit, try again in a minute)" if r.status_code == 429 else "")
+                continue
             S.ai_calls += 1
+            S.ai_status = f"✨ Written by AI ({key_name.split('_')[0].title()})"
             return r.json()["choices"][0]["message"]["content"].strip()
-        except Exception:
+        except Exception as e:
+            S.ai_status = f"{key_name.split('_')[0].title()} couldn't be reached ({type(e).__name__})"
             continue  # try the next provider, then fall back to the standard text
     return None
 
@@ -416,6 +422,28 @@ def chat_with_pro(pro, mins_away):
             tm = now.strftime("%-I:%M %p")
             S.chat = S.chat + [("me", msg, tm), ("pro", f"{reply.format(m=mins_away)}", tm)]
             st.rerun()
+
+
+PERSONAL_CARE = ("haircut", "salon", "spa")   # services on a person, not on a home or appliance
+
+
+def standard_help(what, days_ago, picked, problem):
+    """Rule-based answer used when AI is off or unavailable."""
+    personal = any(w in what.lower() for w in PERSONAL_CARE)
+    checks = "\n".join(f"- {c}" for c in checks_for(what, picked))
+    if personal:
+        cover = ("Many salons and providers offer a free touch-up or fix if you report it within a few days. "
+                 f"At {days_ago} days, it's worth asking.")
+        ask = "Could you please arrange a touch-up or fix?"
+        danger = "⚠️ If there's pain, swelling or a spreading rash, see a doctor."
+    else:
+        cover = (f"Many providers offer a service warranty for a few weeks after the job. At {days_ago} days, "
+                 "it's worth asking the provider.")
+        ask = "Could you please arrange a check under the service warranty?"
+        danger = "⚠️ If you smell gas or burning, or see sparks, switch off and get help immediately."
+    return (f"**Quick safe checks**\n{checks}\n\n**Is it likely covered?** {cover}\n\n**Message you can send**\n"
+            f"> Hi, my {what} booking was {days_ago} days ago. Since then: {problem.lower()}. {ask} Thanks.\n\n"
+            f"{danger}")
 
 # ------------------------------------------------------------------ header
 TITLES = {"choose": ("Your booking, your choice", "Home services that ask you first"),
@@ -722,17 +750,17 @@ if S.step in ("happy", "plan", "cancelled", "help"):
                      "contact anyone. If anything sounds dangerous (gas smell, sparks, burning), say to switch off and "
                      "get help immediately.",
                      f"Service: {what}. Days since service: {days_ago}. Problem: {problem.strip()}")
-            S.triage = out or (
-                "**Quick safe checks**\n" + "\n".join(f"- {c}" for c in checks_for(what, picked or [])) +
-                "\n\n**Is it likely covered?** Many providers offer a service warranty for a few weeks "
-                f"after the job. At {days_ago} days, it's worth asking the provider.\n\n**Message you can send**\n"
-                f"> Hi, my {what} booking was {days_ago} days ago. Since then: {problem.strip().lower()}. "
-                "Could you please arrange a check under the service warranty? Thanks.\n\n"
-                "⚠️ If you smell gas or burning, or see sparks, switch off and get help immediately.")
+            S.ai_status = None if out is None and not ai_available() else S.ai_status
+            S.triage = out or standard_help(what, days_ago, picked or [], problem.strip())
+            S.triage_ai = out is not None
         if S.triage:
             st.markdown(S.triage)
-            if not ai_available():
-                st.caption("AI is off (no key set), so this is the standard checklist.")
+            if S.get("triage_ai"):
+                st.caption(S.ai_status or "✨ Written by AI")
+            elif not ai_available():
+                st.caption("AI is off (no key set in Secrets), so this is the standard checklist.")
+            else:
+                st.caption(f"{S.ai_status or 'AI unavailable'}, so this is the standard checklist.")
 
 st.markdown("<div class='muted' style='margin-top:1.5rem'>Prototype for a discovery project on first-time customers "
             "rebooking within 90 days. No data is stored.</div>", unsafe_allow_html=True)
